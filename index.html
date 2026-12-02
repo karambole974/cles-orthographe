@@ -1,0 +1,832 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#5db33a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>Les 10 clés de l’orthographe</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+<style>
+/* Idée : une carte d'aventure en pixel-art. Ciel, herbe et terre en haut, un chemin de quêtes au milieu, un renard guide.
+   Bords en escalier (box-shadow) pour un vrai look jeu rétro, gros blocs tactiles pour tablette. */
+:root{
+  --ink:#1d1a16;
+  --paper:#fbf6e6;
+  --sky1:#74c4ee;
+  --sky2:#d6f0fb;
+  --grass:#5db33a;
+  --grass-d:#3b8a28;
+  --dirt:#9a6a3c;
+  --dirt-d:#6b4526;
+  --stone:#cfd2d6;
+  --gold:#ffc61a;
+  --good:#2f9e44;
+  --bad:#d64535;
+  --blue:#3b7dd8;
+  --orange:#f0922b;
+  --focus:#2d6fd6;
+  --display:'Fredoka','Trebuchet MS',sans-serif;
+  --body:'Nunito','Trebuchet MS',sans-serif;
+  --retro:'Press Start 2P','Courier New',monospace;
+  --pxs:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink),inset -4px -4px 0 0 rgba(0,0,0,.2),inset 4px 4px 0 0 rgba(255,255,255,.55);
+  --pxs-flat:0 -4px 0 0 var(--ink),0 4px 0 0 var(--ink),-4px 0 0 0 var(--ink),4px 0 0 0 var(--ink);
+  color-scheme: light;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-weight:700;font-size:19px;line-height:1.4}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:4px solid var(--focus);outline-offset:4px}
+p{margin:0}
+h2{margin:0;font-family:var(--display);font-weight:700;font-size:28px;line-height:1.15;text-wrap:balance}
+
+/* ---------- Ciel, herbe, terre ---------- */
+.sky{position:relative;background:linear-gradient(var(--sky1),var(--sky2));overflow:hidden;padding:20px 16px 0}
+.cloud{position:absolute;width:12px;height:12px;background:#fff;box-shadow:12px 0 0 #fff,24px 0 0 #fff,-12px 12px 0 #fff,0 12px 0 #fff,12px 12px 0 #fff,24px 12px 0 #fff,36px 12px 0 #fff;opacity:.95}
+.c1{top:70px;left:66%}.c2{top:20px;left:42%;transform:scale(1.2)}.c3{top:18px;left:88%;transform:scale(.8)}
+.sky-in{position:relative;max-width:980px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.logo{margin:0;font-family:var(--display);font-weight:700;font-size:40px;line-height:1.02;color:#fff;letter-spacing:.5px;text-wrap:balance;
+  text-shadow:4px 0 0 var(--ink),-4px 0 0 var(--ink),0 4px 0 var(--ink),0 -4px 0 var(--ink),4px 4px 0 var(--ink),-4px 4px 0 var(--ink),4px -4px 0 var(--ink),-4px -4px 0 var(--ink),0 8px 0 var(--ink)}
+.logo small{display:block;font-family:var(--retro);font-size:12px;font-weight:400;color:var(--gold);margin-bottom:10px;text-shadow:3px 3px 0 var(--ink)}
+.ground{height:22px;background:var(--grass);border-bottom:6px solid var(--grass-d);margin:6px -16px 0}
+.dirt{height:18px;background:repeating-linear-gradient(90deg,var(--dirt) 0 24px,var(--dirt-d) 24px 36px,var(--dirt) 36px 60px,#85582f 60px 72px);border-bottom:6px solid var(--ink)}
+
+.hud{background:#fff;box-shadow:var(--pxs);margin:6px 4px 0;padding:12px 14px;display:grid;grid-template-columns:auto 1fr auto;gap:8px 14px;align-items:center}
+.hud .lv{font-family:var(--display);font-weight:700;font-size:21px;line-height:1.1}
+.hud .xpn{font-family:var(--retro);font-size:12px}
+.hud .nx{grid-column:1/-1;font-size:15px;color:#5a4a3a;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+.bar{height:26px;background:#e6e2d4;box-shadow:var(--pxs-flat);position:relative;overflow:hidden;margin:4px}
+.bar i{display:block;height:100%;width:0;background:repeating-linear-gradient(90deg,var(--gold) 0 14px,#ffdb5c 14px 16px);transition:width .5s}
+.snd{font-family:var(--retro);font-size:10px;background:var(--stone);box-shadow:var(--pxs);padding:8px 10px;margin:4px}
+
+main{max-width:980px;margin:0 auto;padding:22px 20px 56px;display:flex;flex-direction:column;gap:22px}
+.tabs{display:flex;gap:14px;flex-wrap:wrap;max-width:980px;margin:20px auto 0;padding:0 20px}
+.tab{font-family:var(--display);font-weight:600;font-size:19px;background:#fff;box-shadow:var(--pxs);padding:10px 16px;margin:4px}
+.tab[aria-current="true"]{background:var(--ink);color:#fff;box-shadow:var(--pxs-flat)}
+
+/* ---------- Blocs ---------- */
+.card{background:#fff;box-shadow:var(--pxs);padding:20px;margin:4px;display:flex;flex-direction:column;gap:16px}
+.card.gold{background:#fff3c4}
+.btn{font-family:var(--display);font-weight:700;font-size:23px;background:var(--grass);box-shadow:var(--pxs);padding:14px 22px;margin:4px;text-align:center;min-height:60px}
+.btn:active{transform:translateY(4px)}
+.btn.gold{background:var(--gold)}
+.btn.alt{background:#fff}
+.btn.sm{font-size:17px;min-height:44px;padding:8px 14px}
+.btn[disabled]{opacity:.5;cursor:not-allowed}
+.row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.nb{font-size:15px;color:#5a4a3a}
+.retro{font-family:var(--retro);font-size:11px;font-weight:400;letter-spacing:0}
+.pix{display:block;image-rendering:pixelated;flex:none}
+.pix.off{filter:grayscale(1) opacity(.3)}
+.stars{display:flex;gap:2px;min-height:20px}
+
+/* ---------- Renard et bulle ---------- */
+.guide{display:flex;align-items:flex-end;gap:14px}
+.bubble{position:relative;background:#fff;box-shadow:var(--pxs);padding:14px 18px;margin:4px;font-family:var(--display);font-weight:600;font-size:22px;line-height:1.25;flex:1}
+.bubble::before{content:"";position:absolute;left:-14px;bottom:18px;width:14px;height:14px;background:#fff;box-shadow:-4px 0 0 var(--ink),0 -4px 0 var(--ink),0 4px 0 var(--ink);clip-path:none}
+.bubble.ok{background:#dff5de}.bubble.ok::before{background:#dff5de}
+.bubble.ko{background:#fde6e1}.bubble.ko::before{background:#fde6e1}
+
+/* ---------- Chemin des quêtes ---------- */
+.road{list-style:none;margin:0;padding:0;position:relative;display:flex;flex-direction:column;gap:20px}
+.road::before{content:"";position:absolute;left:50%;top:10px;bottom:10px;width:14px;margin-left:-7px;background:repeating-linear-gradient(to bottom,var(--dirt) 0 14px,var(--dirt-d) 14px 28px)}
+.stop{position:relative;display:grid;grid-template-columns:1fr 64px 1fr;grid-template-areas:"n m .";align-items:center;gap:10px}
+.stop.R{grid-template-areas:". m n"}
+.stop .side{grid-area:n}
+.stop .mid{grid-area:m;display:grid;place-items:center}
+.badge{width:56px;height:56px;display:grid;place-items:center;font-family:var(--retro);font-size:16px;background:var(--stone);box-shadow:var(--pxs)}
+.badge.done{background:var(--gold)}
+.badge.cur{background:var(--grass)}
+.node{width:100%;display:flex;gap:14px;align-items:center;text-align:left;background:#fff;box-shadow:var(--pxs);padding:12px 14px;margin:4px;min-height:96px}
+.node:active{transform:translateY(4px)}
+.node.cur{background:#fff3c4}
+.node .tx{display:flex;flex-direction:column;gap:4px;min-width:0}
+.node .nm{font-family:var(--display);font-weight:600;font-size:21px;line-height:1.1}
+.chip{display:inline-block;align-self:flex-start;font-family:var(--display);font-weight:600;font-size:16px;line-height:1;padding:5px 9px;background:var(--c);color:var(--k);box-shadow:var(--pxs-flat);margin:3px}
+.here{font-family:var(--retro);font-size:10px;color:#fff;background:var(--bad);padding:5px 7px;align-self:flex-start;box-shadow:var(--pxs-flat);margin:3px}
+@media (max-width:640px){
+  .road::before{left:32px;margin-left:-7px}
+  .stop,.stop.R{grid-template-columns:64px 1fr;grid-template-areas:"m n"}
+  .logo{font-size:32px}
+  .tabs{gap:8px}
+  .tab{font-size:16px;padding:8px 10px}
+  .bubble{font-size:19px}
+  .hud{grid-template-columns:1fr auto}
+  .hud .bar{grid-column:1/-1;order:3}
+}
+
+/* ---------- Quête ---------- */
+.stepper{display:flex;gap:10px;margin:4px}
+.stepper span{flex:1;text-align:center;font-family:var(--retro);font-size:10px;line-height:1.5;padding:10px 4px;background:#fff;box-shadow:var(--pxs-flat);color:#8a8070}
+.stepper span.on{background:var(--gold);color:var(--ink)}
+.stepper span.ok{background:#bfe8bd;color:var(--ink)}
+.qhead{display:flex;gap:16px;align-items:center}
+.fork{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1.3fr);align-items:center;gap:6px}
+.ftest{background:var(--ink);color:#fff;padding:14px;display:flex;flex-direction:column;gap:8px;box-shadow:inset -4px -4px 0 0 rgba(255,255,255,.18);margin:4px}
+.ftest .fl{font-family:var(--retro);font-size:10px;color:var(--gold)}
+.ftest .fq{font-family:var(--display);font-weight:600;font-size:21px;line-height:1.2}
+.farrow{font-family:var(--retro);font-size:20px;text-align:center}
+.fbr{display:flex;flex-direction:column;gap:12px}
+.br{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:10px 12px;box-shadow:var(--pxs);margin:4px}
+.br.ba{background:#c9ecc2}.br.bb{background:#ffe0b5}
+.br .lab{font-size:16px;line-height:1.15}
+.br .res{font-family:var(--display);font-weight:700;font-size:30px;line-height:1;background:#fff;padding:6px 12px;box-shadow:var(--pxs-flat);margin:3px}
+.fork.cp{grid-template-columns:1fr;gap:2px}
+.fork.cp .farrow{transform:rotate(90deg);height:24px}
+.fork.cp .ftest .fq{font-size:18px}
+.fork.cp .br .res{font-size:24px}
+@media (max-width:640px){
+  .fork{grid-template-columns:1fr;gap:2px}
+  .fork .farrow{transform:rotate(90deg);height:24px}
+}
+.enclair{font-family:var(--display);font-weight:600;font-size:23px;line-height:1.25;background:#fff3c4;padding:14px 16px;box-shadow:var(--pxs-flat);margin:4px}
+.demo{display:grid;grid-template-columns:52px 1fr;gap:14px;align-items:center;background:#fff;box-shadow:var(--pxs-flat);padding:12px;margin:4px}
+.mark{width:52px;height:52px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:30px;color:#fff;background:var(--good);box-shadow:var(--pxs-flat)}
+.demo.no .mark{background:var(--bad)}
+.demo .t{font-family:var(--display);font-weight:600;font-size:27px;line-height:1.1}
+.demo.no .t{text-decoration:line-through;text-decoration-color:var(--bad);text-decoration-thickness:4px}
+.demo .n{font-size:17px;color:#4a3d30}
+.qtext{font-family:var(--display);font-weight:600;font-size:34px;line-height:1.25;text-wrap:balance}
+.blank{display:inline-block;width:2.2ch;height:1.05em;border-bottom:6px solid var(--ink);vertical-align:-4px;margin:0 3px}
+.fill{padding:0 8px;color:#fff;background:var(--good)}
+.fill.bad{background:var(--bad)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:18px}
+.opt{font-family:var(--display);font-weight:700;font-size:30px;background:#fff;box-shadow:var(--pxs);padding:22px 12px;margin:4px;text-align:center;min-height:84px}
+.opt:active{transform:translateY(4px)}
+.opt.right{background:#bfe8bd}
+.opt.wrong{background:#f6c4bb}
+.say-box{display:flex;flex-direction:column;gap:14px}
+.end{align-items:center;text-align:center}
+.big{font-family:var(--display);font-weight:700;font-size:40px;line-height:1.1}
+.lvup{font-family:var(--retro);font-size:13px;line-height:1.6;background:var(--gold);padding:12px 16px;box-shadow:var(--pxs);margin:4px}
+
+.hunt p.s{font-size:28px;line-height:2.1;font-family:var(--display);font-weight:500}
+.w{background:transparent;border-bottom:4px solid transparent;padding:2px 4px;font:inherit}
+.w:hover{background:#fff1b8}
+.w.sel{background:var(--gold);border-bottom-color:var(--ink)}
+.w.found{background:#bfe8bd;border-bottom-color:var(--good)}
+.w.miss{background:#ffe0b5;border-bottom-color:#d77a00}
+.w.fa{background:#f6c4bb;border-bottom:4px dashed var(--bad)}
+.fix{font-size:16px;color:var(--good);display:block;line-height:1.1;margin-top:-6px}
+
+/* ---------- Affiche, butin ---------- */
+.poster{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:22px}
+.pcard{background:#fff;box-shadow:var(--pxs);padding:14px;margin:4px;display:flex;flex-direction:column;gap:10px}
+.pcard .ph{display:flex;gap:12px;align-items:center}
+.pcard .pn{font-family:var(--display);font-weight:700;font-size:22px;line-height:1.1}
+.bl{display:flex;flex-direction:column;gap:16px}
+.bi{display:flex;gap:12px;align-items:center;justify-content:space-between;background:#fff;box-shadow:var(--pxs-flat);padding:12px 14px;margin:4px}
+.bi .tg{font-size:14px;color:#5a4a3a}
+details{background:#fff;box-shadow:var(--pxs-flat);padding:12px 16px;margin:4px}
+summary{font-family:var(--display);font-weight:600;font-size:20px;cursor:pointer}
+details ul{margin:10px 0 0;padding-left:22px;font-size:17px}
+details li{margin:5px 0}
+
+/* ---------- Podium ---------- */
+.podium{display:flex;align-items:flex-end;justify-content:center;gap:10px;width:100%;max-width:460px;margin-top:6px}
+.pd{flex:1;display:flex;flex-direction:column;align-items:center}
+.pd .who{min-height:64px;display:flex;align-items:flex-end}
+.pd .blk{width:100%;display:grid;place-items:center;font-family:var(--retro);font-size:22px;background:var(--stone);box-shadow:var(--pxs);margin:4px}
+.pd.p1 .blk{height:130px;background:var(--gold)}
+.pd.p2 .blk{height:96px}
+.pd.p3 .blk{height:68px;background:#c98f5a}
+.pd:not(.me) .blk{opacity:.55}
+.recap{width:100%;display:flex;flex-direction:column;gap:10px;text-align:left;margin-top:8px}
+.ri{display:flex;gap:12px;align-items:center;background:#fff;box-shadow:var(--pxs-flat);padding:10px 12px;margin:4px}
+.ri .rm{flex:none;width:40px;height:40px;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:24px;color:#fff;background:var(--good);box-shadow:var(--pxs-flat)}
+.ri.second .rm{background:var(--orange)}
+.ri.miss .rm{background:var(--bad)}
+.ri .rt{display:block;font-family:var(--display);font-weight:600;font-size:20px;line-height:1.2}
+.ri .rl{display:block;font-size:14px;color:#5a4a3a}
+
+/* ---------- Mouvement ---------- */
+.conf{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:50}
+.conf i{position:absolute;top:-14px;width:12px;height:12px}
+@media (prefers-reduced-motion:no-preference){
+  .cloud{animation:drift 60s linear infinite alternate}
+  @keyframes drift{from{margin-left:0}to{margin-left:60px}}
+  .pop{animation:pop .28s ease-out}
+  @keyframes pop{from{transform:scale(.94)}to{transform:scale(1)}}
+  .conf i{animation:fall 1.5s ease-in forwards}
+  @keyframes fall{to{transform:translate(var(--dx),110vh) rotate(420deg)}}
+  .node.cur{animation:pulse 1.4s steps(2) infinite}
+  @keyframes pulse{50%{background:#ffe793}}
+  .pops .pix{animation:starin .4s both}
+  .pops .pix:nth-child(2){animation-delay:.25s}
+  .pops .pix:nth-child(3){animation-delay:.5s}
+  @keyframes starin{from{transform:scale(0)}to{transform:scale(1)}}
+  .bob{animation:bob 1s steps(2) infinite}
+  @keyframes bob{50%{transform:translateY(-6px)}}
+}
+</style>
+</head>
+<body>
+<header class="sky">
+  <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
+  <div class="sky-in">
+    <h1 class="logo"><small>L’AVENTURE DES MOTS</small>Les 10 clés de l’orthographe</h1>
+    <div class="hud">
+      <div class="lv" id="lvl">Apprentie des mots</div>
+      <div class="bar" role="progressbar" aria-label="Expérience" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="barw"><i id="bar"></i></div>
+      <div class="xpn" id="xpn">0 / 30 étoiles</div>
+      <div class="nx"><span id="nxt"></span><span id="stt"></span><button class="snd" id="snd" data-a="snd">SON : OUI</button></div>
+    </div>
+  </div>
+  <div class="ground"></div>
+</header>
+<div class="dirt"></div>
+<nav class="tabs" aria-label="Menu">
+  <button class="tab" data-a="tab" data-v="map" id="t-map">Carte des quêtes</button>
+  <button class="tab" data-a="tab" data-v="poster" id="t-poster">Affiche des 10 clés</button>
+  <button class="tab" data-a="tab" data-v="butin" id="t-butin">Mon butin</button>
+</nav>
+<main id="app"></main>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------- Pixels ---------- */
+var COL={k:"#1d1a16",y:"#ffc61a",n:"#8a5a34",c:"#27b3c2",w:"#ffffff",g:"#5db33a",r:"#d64535",b:"#3b7dd8",o:"#f0922b",p:"#f4a6a0"};
+var ICONS={
+  loupe:[".kkkk...","kccccck.","kcwcck..","kcccck..",".kkkkk..",".....kn.","......nn",".......n"],
+  apple:["....n...","..rrnrr.",".rrwrrrr",".rrrrrrr",".rrrrr..",".rrrrr..","..rrrrr.","...rr..."],
+  key:["..kkk...",".kyyyk..",".kykyk..",".kyyyk..","..kyk...","..kyyk..","..kyk...","..kyyk.."],
+  heart:[".rr..rr.","rrrrrrrr","rrwrrrrr","rrrrrrrr",".rrrrrr.","..rrrr..","...rr...","........"],
+  shield:["kkkkkkkk","kcccccck","kcccwcck","kcccccck",".kcccck.","..kcck..","...kk...","........"],
+  bag:["..kkkk..",".kbbbbk.","kbbbbbbk","kbyyyybk","kbbbbbbk","kbbbbbbk","kbbbbbbk",".kkkkkk."],
+  flag:["kkkkkk..","kyyyyk..","kyyyyyk.","kyyyyk..","kkkkk...","k.......","k.......","k......."],
+  blocks:["........","...kkkk.","...kggk.","...kggk.",".kkkkkkk",".kggkggk",".kggkggk",".kkkkkkk"],
+  mystery:["kkkkkkkk","kyyyyyyk","kyynnnyk","kyyyynyk","kyyynyyk","kyyyyyyk","kyyynyyk","kkkkkkkk"],
+  gem:["..kkkk..",".kcwcck.","kcccccck",".kcccck.","..kccck.","...kck..","....k...","........"],
+  chest:[".kkkkkk.","knnnnnnk","knnnnnnk","kkkyykkk","knnyynnk","knnnnnnk","knnnnnnk",".kkkkkk."],
+  star:["...yy...","...yy...","yyyyyyyy",".yyyyyy.","..yyyy..",".yyyyyy.",".yy..yy.","yy....yy"],
+  fox:["k..........k","ko........ok","koo......ook","kooooooooook","kookooookook","kooooooooook","kwwoooooowwk",".kwwwnnwwwk.","..kwwwwwwk..","...kkkkkk...","............"]
+};
+function pix(n,px,off,cls){
+  var rows=ICONS[n],w=rows[0].length,h=rows.length,r="";
+  rows.forEach(function(row,y){
+    for(var x=0;x<w;x++){
+      var ch=row.charAt(x);
+      if(ch!=="."){ r+='<rect x="'+x+'" y="'+y+'" width="1" height="1" fill="'+COL[ch]+'"/>'; }
+    }
+  });
+  return '<svg class="pix'+(off?' off':'')+(cls?' '+cls:'')+'" viewBox="0 0 '+w+' '+h+'" width="'+Math.round(px*w/8)+'" height="'+Math.round(px*h/8)+'" shape-rendering="crispEdges" aria-hidden="true">'+r+'</svg>';
+}
+function stars(n,pops){
+  var s="";
+  for(var i=1;i<=3;i++){ s+=pix("star",24,i>n); }
+  return '<span class="stars'+(pops?' pops':'')+'" role="img" aria-label="'+n+' étoile'+(n>1?'s':'')+' sur 3">'+s+'</span>';
+}
+
+/* ---------- Contenu : les 10 quêtes ---------- */
+var Q=[
+{id:1,glyph:"-nt",ic:"loupe",name:"Le détective du verbe",c:"#d64535",k:"#fff",
+ fork:{q:"Je demande : qui est-ce qui fait l’action ?",a:{lab:"Plusieurs",res:"-nt"},b:{lab:"Un seul",res:"pas de -nt"}},
+ rule:"Je demande « qui est-ce qui ? ». S’ils sont plusieurs, j’écris -nt.",
+ demos:[
+  {t:"Les chiens jouent",n:"Qui est-ce qui joue ? Les chiens. Ils sont plusieurs : -nt.",ok:1},
+  {t:"Le chien joue",n:"Qui est-ce qui joue ? Le chien. Un seul : pas de -nt.",ok:1},
+  {t:"Le chat de mes voisins dort",n:"Qui est-ce qui dort ? Le chat, pas les voisins. Un seul : dort.",ok:1}],
+ colle:"Dans « Le chat de mes voisins dort », pourquoi on n’écrit pas « dorment » ?",
+ qs:[
+  {q:"Les élèves ___ dans la cour.",o:["joue","jouent"],a:1,w:"Qui est-ce qui joue ? Les élèves, ils sont plusieurs : -nt.",full:"Les élèves jouent dans la cour."},
+  {q:"Alix ___ son cahier.",o:["ouvre","ouvrent"],a:0,w:"Qui est-ce qui ouvre ? Alix, une seule personne.",full:"Alix ouvre son cahier."},
+  {q:"Mes amies ___ à la danse.",o:["arrive","arrivent"],a:1,w:"Qui est-ce qui arrive ? Mes amies, plusieurs : -nt.",full:"Mes amies arrivent à la danse."},
+  {q:"Le chat de mes voisins ___ sur le toit.",o:["dort","dorment"],a:0,w:"Qui est-ce qui dort ? Le chat, un seul. Les voisins ne dorment pas ici.",full:"Le chat de mes voisins dort sur le toit."},
+  {q:"Ma mère et mon père ___ le dîner.",o:["prépare","préparent"],a:1,w:"Qui est-ce qui prépare ? Ma mère ET mon père : ils sont deux.",full:"Ma mère et mon père préparent le dîner."}]},
+{id:2,glyph:"é / er",ic:"apple",name:"La clé de « mordre »",c:"#f0922b",k:"#1d1a16",
+ fork:{q:"Je dis « mordre » ou « mordu » à la place",a:{lab:"« mordre » va",res:"er"},b:{lab:"« mordu » va",res:"é"}},
+ rule:"Je remplace par « mordre » ou « mordu ». Mordre va ? J’écris er. Mordu va ? J’écris é.",
+ demos:[
+  {t:"Il va manger",n:"« Il va mordre » va bien : er.",ok:1},
+  {t:"Il a mangé",n:"« Il a mordu » va bien : é.",ok:1},
+  {t:"Il a manger",n:"« Il a mordre » sonne faux : on écrit mangé.",ok:0}],
+ colle:"Dis-moi : « Il a fini de mang… ». Ça s’écrit comment, et comment tu le sais ?",
+ qs:[
+  {q:"Je vais ___ ma chambre.",o:["ranger","rangé"],a:0,w:"« Je vais mordre » va bien : er.",full:"Je vais ranger ma chambre."},
+  {q:"Elle a ___ un gâteau.",o:["mangé","manger"],a:0,w:"« Elle a mordu » va bien : é.",full:"Elle a mangé un gâteau."},
+  {q:"Papa aime ___ à la plage.",o:["nager","nagé"],a:0,w:"« Papa aime mordre » va bien : er.",full:"Papa aime nager à la plage."},
+  {q:"Nous avons ___ toute la soirée.",o:["danser","dansé"],a:1,w:"« Nous avons mordu » va bien : é.",full:"Nous avons dansé toute la soirée."},
+  {q:"Il faut ___ ses devoirs.",o:["terminé","terminer"],a:1,w:"« Il faut mordre » va bien : er.",full:"Il faut terminer ses devoirs."}]},
+{id:3,glyph:"a / à",ic:"key",name:"La clé de « avait »",c:"#ffc61a",k:"#1d1a16",
+ fork:{q:"Je dis « avait » à la place",a:{lab:"Ça va",res:"a"},b:{lab:"Ça ne va pas",res:"à"}},
+ rule:"Si je peux dire « avait », j’écris a. Sinon, j’écris à avec l’accent.",
+ demos:[
+  {t:"Il a un chien",n:"« Il avait un chien » va bien : a.",ok:1},
+  {t:"Il va à l’école",n:"« Il va avait l’école » ne va pas : à.",ok:1},
+  {t:"Il va a l’école",n:"Ça ne marche pas avec « avait » : il faut à.",ok:0}],
+ colle:"Pourquoi on écrit « Il va à Paris » avec un accent ?",
+ qs:[
+  {q:"Il ___ un chat noir.",o:["a","à"],a:0,w:"« Il avait un chat noir » va bien : a.",full:"Il a un chat noir."},
+  {q:"Nous allons ___ la plage.",o:["a","à"],a:1,w:"« Nous allons avait la plage » ne va pas : à.",full:"Nous allons à la plage."},
+  {q:"Alix ___ gagné le jeu.",o:["a","à"],a:0,w:"« Alix avait gagné le jeu » va bien : a.",full:"Alix a gagné le jeu."},
+  {q:"Ce livre est ___ moi.",o:["a","à"],a:1,w:"« Ce livre est avait moi » ne va pas : à.",full:"Ce livre est à moi."},
+  {q:"Elle ___ onze ans.",o:["a","à"],a:0,w:"« Elle avait onze ans » va bien : a.",full:"Elle a onze ans."}]},
+{id:4,glyph:"et / est",ic:"heart",name:"La clé de « était »",c:"#5db33a",k:"#1d1a16",
+ fork:{q:"Je dis « était » à la place",a:{lab:"Ça va",res:"est"},b:{lab:"Ça ne va pas",res:"et"}},
+ rule:"Si je peux dire « était », j’écris est. Sinon, j’écris et.",
+ demos:[
+  {t:"Le ciel est bleu",n:"« Le ciel était bleu » va bien : est.",ok:1},
+  {t:"Papa et maman",n:"« Papa était maman » ne va pas : et.",ok:1},
+  {t:"Papa est maman sont là",n:"« Papa était maman » est faux : il faut et.",ok:0}],
+ colle:"Dans « Papa et maman sont là », pourquoi pas « est » ?",
+ qs:[
+  {q:"Le ciel ___ bleu.",o:["et","est"],a:1,w:"« Le ciel était bleu » va bien : est.",full:"Le ciel est bleu."},
+  {q:"Papa ___ maman sont partis.",o:["et","est"],a:0,w:"« Papa était maman » ne va pas : et.",full:"Papa et maman sont partis."},
+  {q:"Ma chambre ___ rangée.",o:["et","est"],a:1,w:"« Ma chambre était rangée » va bien : est.",full:"Ma chambre est rangée."},
+  {q:"J’aime les fraises ___ les cerises.",o:["et","est"],a:0,w:"« Les fraises était les cerises » ne va pas : et.",full:"J’aime les fraises et les cerises."},
+  {q:"Mon frère ___ serveur.",o:["et","est"],a:1,w:"« Mon frère était serveur » va bien : est.",full:"Mon frère est serveur."}]},
+{id:5,glyph:"on / ont",ic:"shield",name:"La clé de « il » et « avaient »",c:"#27b3c2",k:"#1d1a16",
+ fork:{q:"Je dis « il » ou « avaient » à la place",a:{lab:"« il » va",res:"on"},b:{lab:"« avaient » va",res:"ont"}},
+ rule:"« Il » va bien ? J’écris on. « Avaient » va bien ? J’écris ont.",
+ demos:[
+  {t:"On joue ensemble",n:"« Il joue ensemble » va bien : on.",ok:1},
+  {t:"Ils ont faim",n:"« Ils avaient faim » va bien : ont.",ok:1},
+  {t:"Ils on faim",n:"« Ils avaient faim » va bien : il faut ont.",ok:0}],
+ colle:"Comment je sais s’il faut on ou ont dans « Ils … faim » ?",
+ qs:[
+  {q:"___ va au cinéma ce soir.",o:["On","Ont"],a:0,w:"« Il va au cinéma » va bien : on.",full:"On va au cinéma ce soir."},
+  {q:"Les enfants ___ faim.",o:["on","ont"],a:1,w:"« Les enfants avaient faim » va bien : ont.",full:"Les enfants ont faim."},
+  {q:"Quand ___ est ensemble, c’est bien.",o:["on","ont"],a:0,w:"« Quand il est ensemble » va bien : on.",full:"Quand on est ensemble, c’est bien."},
+  {q:"Mes parents ___ une piscine.",o:["on","ont"],a:1,w:"« Mes parents avaient une piscine » va bien : ont.",full:"Mes parents ont une piscine."},
+  {q:"Ils ___ gagné la partie.",o:["on","ont"],a:1,w:"« Ils avaient gagné la partie » va bien : ont.",full:"Ils ont gagné la partie."}]},
+{id:6,glyph:"son / sont",ic:"bag",name:"La clé de « mon » et « étaient »",c:"#3b7dd8",k:"#fff",
+ fork:{q:"Je dis « mon » ou « étaient » à la place",a:{lab:"« mon » va",res:"son"},b:{lab:"« étaient » va",res:"sont"}},
+ rule:"« Mon » va bien ? J’écris son. « Étaient » va bien ? J’écris sont.",
+ demos:[
+  {t:"Son cartable",n:"« Mon cartable » va bien : son.",ok:1},
+  {t:"Ils sont partis",n:"« Ils étaient partis » va bien : sont.",ok:1},
+  {t:"Ils son partis",n:"« Ils étaient partis » va bien : il faut sont.",ok:0}],
+ colle:"Pourquoi on écrit « Ils sont là » et pas « Ils son là » ?",
+ qs:[
+  {q:"Alix range ___ cartable.",o:["son","sont"],a:0,w:"« Alix range mon cartable » va bien : son.",full:"Alix range son cartable."},
+  {q:"Mes amies ___ en retard.",o:["son","sont"],a:1,w:"« Mes amies étaient en retard » va bien : sont.",full:"Mes amies sont en retard."},
+  {q:"Il a perdu ___ stylo.",o:["son","sont"],a:0,w:"« Il a perdu mon stylo » va bien : son.",full:"Il a perdu son stylo."},
+  {q:"Les fleurs ___ jolies.",o:["son","sont"],a:1,w:"« Les fleurs étaient jolies » va bien : sont.",full:"Les fleurs sont jolies."},
+  {q:"Elle écoute ___ professeur.",o:["son","sont"],a:0,w:"« Elle écoute mon professeur » va bien : son.",full:"Elle écoute son professeur."}]},
+{id:7,glyph:"ses / ces",ic:"flag",name:"La clé de « mes » et du doigt",c:"#7b5cd6",k:"#fff",
+ fork:{q:"Je dis « mes » ou je montre du doigt",a:{lab:"« mes » va",res:"ses"},b:{lab:"Je montre",res:"ces"}},
+ rule:"« Mes » va bien ? J’écris ses. Je montre du doigt ? J’écris ces.",
+ demos:[
+  {t:"Elle range ses crayons",n:"« Elle range mes crayons » va bien : ses.",ok:1},
+  {t:"Regarde ces nuages !",n:"Je les montre du doigt : ces.",ok:1}],
+ colle:"Quelle différence entre « ses amis » et « ces amis » ?",
+ qs:[
+  {q:"Alix range ___ crayons.",o:["ses","ces"],a:0,w:"« Alix range mes crayons » va bien : ses.",full:"Alix range ses crayons."},
+  {q:"Regarde ___ nuages là-bas !",o:["ses","ces"],a:1,w:"Je montre les nuages du doigt : ces.",full:"Regarde ces nuages là-bas !"},
+  {q:"Il a lavé ___ mains.",o:["ses","ces"],a:0,w:"« Il a lavé mes mains » va bien : ses.",full:"Il a lavé ses mains."},
+  {q:"Tu vois ___ oiseaux sur le toit ?",o:["ses","ces"],a:1,w:"Je montre les oiseaux du doigt : ces.",full:"Tu vois ces oiseaux sur le toit ?"},
+  {q:"Elle a perdu ___ clés.",o:["ses","ces"],a:0,w:"« Elle a perdu mes clés » va bien : ses.",full:"Elle a perdu ses clés."}]},
+{id:8,glyph:"+ s",ic:"blocks",name:"La clé de l’équipe du s",c:"#d6559f",k:"#fff",
+ fork:{q:"Un mot dit « plusieurs » ? (les, des, mes, deux)",a:{lab:"Oui",res:"s partout"},b:{lab:"Non (le, mon, un)",res:"pas de s"}},
+ rule:"Quand un mot dit « plusieurs » (les, des, mes, deux), toute l’équipe prend un s.",
+ demos:[
+  {t:"Les petits chiens noirs",n:"Après « les », tous les mots prennent un s.",ok:1},
+  {t:"Mon petit chien noir",n:"« Mon » dit un seul : aucun s.",ok:1},
+  {t:"Les petit chien noir",n:"Il manque les s : « les » dit plusieurs.",ok:0}],
+ colle:"Dans « mon petit frère », pourquoi il n’y a pas de s ?",
+ qs:[
+  {q:"Quelle phrase est juste ?",o:["Les grands arbres verts","Les grand arbre vert","Les grands arbres vert"],a:0,w:"« Les » dit plusieurs : arbres, grands et verts prennent un s.",full:"Les grands arbres verts"},
+  {q:"Un petit chat blanc, au pluriel :",o:["Des petits chats blancs","Des petit chat blanc","Des petits chat blancs"],a:0,w:"« Des » dit plusieurs : toute l’équipe prend un s.",full:"Des petits chats blancs"},
+  {q:"Mes ___ sont rangés dans le coffre.",o:["livre","livres"],a:1,w:"« Mes » dit plusieurs : livres.",full:"Mes livres sont rangés dans le coffre."},
+  {q:"Mon ___ est grand.",o:["frère","frères"],a:0,w:"« Mon » dit un seul : frère, sans s.",full:"Mon frère est grand."},
+  {q:"Les lapins ___ sautent.",o:["blanc","blancs"],a:1,w:"« Les lapins » : plusieurs, donc blancs prend un s aussi.",full:"Les lapins blancs sautent."}]},
+{id:9,glyph:"d ? t ?",ic:"mystery",name:"La clé de la lettre cachée",c:"#8a5a34",k:"#fff",
+ fork:{q:"Je dis le féminin ou un mot de la famille",a:{lab:"grande",res:"d"},b:{lab:"petite",res:"t"}},
+ rule:"Pour trouver la lettre cachée à la fin, je cherche le féminin ou un mot de la famille.",
+ demos:[
+  {t:"grand → grande",n:"Au féminin, j’entends le d : grand.",ok:1},
+  {t:"chant → chanter",n:"Dans la famille, j’entends le t : chant.",ok:1},
+  {t:"froid → froide",n:"Au féminin, j’entends le d : froid.",ok:1}],
+ colle:"Comment savoir si « froid » finit par d ou par t ?",
+ qs:[
+  {q:"un gran___ jardin",o:["d","t"],a:0,w:"Le féminin, c’est « grande » : j’entends le d.",full:"un grand jardin"},
+  {q:"un peti___ chat",o:["t","d"],a:0,w:"Le féminin, c’est « petite » : j’entends le t.",full:"un petit chat"},
+  {q:"un froi___ matin",o:["d","t"],a:0,w:"Le féminin, c’est « froide » : j’entends le d.",full:"un froid matin"},
+  {q:"un chan___ joyeux",o:["t","d"],a:0,w:"Un mot de la famille : « chanter », j’entends le t.",full:"un chant joyeux"},
+  {q:"un mauvai___ jour",o:["s","t"],a:0,w:"Le féminin, c’est « mauvaise » : j’entends le s.",full:"un mauvais jour"}]},
+{id:10,glyph:"BOSS",ic:"gem",name:"La chasse aux fautes",c:"#1d1a16",k:"#ffc61a",boss:1,
+ colle:"Choisis une faute du texte et explique-moi la clé qui la corrige."}
+];
+
+var BOSS=[
+  "Les enfants [joue|jouent|1] dans la cour.",
+  "Alix [à|a|3] un chien noir.",
+  "Elle veut [mangé|manger|2] une glace.",
+  "Ses deux amis [son|sont|6] contents.",
+  "Papa [est|et|4] maman préparent le repas."
+];
+
+var LV=[[0,"Apprentie des mots"],[4,"Aventurière"],[10,"Exploratrice"],[18,"Experte"],[26,"Maîtresse de l’orthographe"]];
+var OKS=["Bravo !","Super !","Bien joué !","Tu gères !","Exact !"];
+var KOS=["Presque !","Pas grave, regarde le test.","Presque ! Le test t’aide."];
+
+/* ---------- État ---------- */
+var S=load();
+function load(){
+  try{
+    var j=JSON.parse(localStorage.getItem("cles-ortho-alix")||"");
+    if(j&&typeof j==="object"){ return {xp:+j.xp||0,done:j.done||{},butin:Array.isArray(j.butin)?j.butin:[],mute:!!j.mute}; }
+  }catch(e){}
+  return {xp:0,done:{},butin:[],mute:false};
+}
+function save(){ try{ localStorage.setItem("cles-ortho-alix",JSON.stringify(S)); }catch(e){} }
+
+var view="map", run=null, confirmClear=false;
+var app=document.getElementById("app");
+
+/* ---------- Outils ---------- */
+function attr(s){ return String(s).replace(/&/g,"&amp;").replace(/"/g,"&quot;"); }
+function pick(a){ return a[Math.floor(Math.random()*a.length)]; }
+function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=Math.floor(Math.random()*(i+1)); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+function speak(t){
+  try{
+    var u=new SpeechSynthesisUtterance(t); u.lang="fr-FR"; u.rate=0.85;
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(u);
+  }catch(e){}
+}
+var AC=null;
+function beep(f,d,t){
+  if(S.mute){ return; }
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    var o=AC.createOscillator(),g=AC.createGain();
+    o.type="square"; o.frequency.value=f; g.gain.value=0.04;
+    o.connect(g); g.connect(AC.destination);
+    var n=AC.currentTime+(t||0); o.start(n); o.stop(n+d);
+  }catch(e){}
+}
+function sOk(){ beep(660,0.08,0); beep(880,0.12,0.09); }
+function sKo(){ beep(220,0.2,0); }
+function sWin(){ [523,659,784,1047].forEach(function(f,i){ beep(f,0.13,i*0.13); }); }
+function confetti(){
+  try{
+    if(window.matchMedia("(prefers-reduced-motion: reduce)").matches){ return; }
+    var box=document.createElement("div"); box.className="conf";
+    var cols=["#ffc61a","#5db33a","#d64535","#3b7dd8","#f0922b","#d6559f"];
+    for(var i=0;i<34;i++){
+      var p=document.createElement("i");
+      p.style.left=(Math.random()*100)+"%";
+      p.style.background=cols[i%cols.length];
+      p.style.animationDelay=(Math.random()*0.3)+"s";
+      p.style.setProperty("--dx",(Math.random()*180-90)+"px");
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(function(){ if(box.parentNode){ box.parentNode.removeChild(box); } },2000);
+  }catch(e){}
+}
+function addButin(full,key){
+  for(var i=0;i<S.butin.length;i++){ if(S.butin[i].full===full){ return; } }
+  S.butin.unshift({full:full,key:key});
+  if(S.butin.length>60){ S.butin.length=60; }
+}
+function totalStars(){
+  var tot=0; Q.forEach(function(q){ tot+=S.done[q.id]||0; });
+  return tot;
+}
+function levelIdx(){
+  var cur=0, tot=totalStars();
+  for(var i=0;i<LV.length;i++){ if(tot>=LV[i][0]){ cur=i; } }
+  return cur;
+}
+function head(){
+  var i=levelIdx(), nxt=i<LV.length-1?LV[i+1]:null, tot=totalStars();
+  var pct=nxt?Math.round((tot-LV[i][0])/(nxt[0]-LV[i][0])*100):100;
+  document.getElementById("lvl").textContent=LV[i][1];
+  document.getElementById("bar").style.width=pct+"%";
+  document.getElementById("barw").setAttribute("aria-valuenow",pct);
+  document.getElementById("xpn").textContent=tot+" / 30 étoiles";
+  document.getElementById("nxt").textContent=nxt?("Prochain palier : "+nxt[1]+" à "+nxt[0]+" étoiles"):"Palier maximum atteint";
+  document.getElementById("stt").textContent="";
+  document.getElementById("snd").textContent=S.mute?"SON : NON":"SON : OUI";
+  ["map","poster","butin"].forEach(function(v){
+    document.getElementById("t-"+v).setAttribute("aria-current",(view===v||(view==="quest"&&v==="map"))?"true":"false");
+  });
+}
+function chip(q){ return '<span class="chip" style="--c:'+q.c+';--k:'+q.k+'">'+q.glyph+'</span>'; }
+function listenBtn(t,label){
+  return '<button class="btn alt sm" data-a="speak" data-t="'+attr(t)+'">'+(label||"Écouter")+'</button>';
+}
+function guide(text,cls){
+  return '<div class="guide">'+pix("fox",56,0,"bob")+'<div class="bubble'+(cls?' '+cls:'')+'">'+text+'</div></div>';
+}
+function forkHTML(q,cp){
+  var f=q.fork;
+  return '<div class="fork'+(cp?' cp':'')+'"><div class="ftest"><span class="fl">LE TEST</span><span class="fq">'+f.q+'</span></div>'
+    +'<div class="farrow" aria-hidden="true">&#9654;</div>'
+    +'<div class="fbr"><div class="br ba"><span class="lab">'+f.a.lab+'</span><span class="res">'+f.a.res+'</span></div>'
+    +'<div class="br bb"><span class="lab">'+f.b.lab+'</span><span class="res">'+f.b.res+'</span></div></div></div>';
+}
+
+/* ---------- Vues ---------- */
+function mapView(){
+  var next=null;
+  for(var i=0;i<Q.length;i++){ if(!S.done[Q[i].id]){ next=Q[i]; break; } }
+  var h=guide(next?('Salut ! Aujourd’hui, on part à la quête « '+next.name+' ». Dix minutes, pas plus.'):'Tu as fini toutes les quêtes ! Rejoue celles à 1 ou 2 étoiles pour devenir Maîtresse de l’orthographe.');
+  h+='<ol class="road">';
+  Q.forEach(function(q,idx){
+    var d=S.done[q.id]||0, cur=next&&next.id===q.id;
+    h+='<li class="stop '+(idx%2?'R':'L')+'"><div class="side"><button class="node'+(cur?' cur':'')+'" data-a="open" data-id="'+q.id+'">'
+      +pix(q.ic,56)+'<span class="tx"><span class="nm">'+q.name+'</span>'+chip(q)
+      +(d?stars(d):(cur?'<span class="here">ICI !</span>':'<span class="nb">À faire</span>'))
+      +'</span></button></div><div class="mid"><span class="badge'+(d?' done':(cur?' cur':''))+'">'+q.id+'</span></div></li>';
+  });
+  h+='</ol>';
+  h+='<details><summary>Coin de papa</summary><ul>'
+    +'<li>Une quête par séance, 10 minutes. Une seule clé à la fois.</li>'
+    +'<li>Lis la clé à voix haute avec elle, elle la redit avec ses mots, puis elle joue.</li>'
+    +'<li>Ne souffle pas la réponse. Si elle hésite : « applique le test à voix haute ».</li>'
+    +'<li>Les phrases ratées vont dans « Mon butin » : trois par jour à redire à l’oral.</li>'
+    +'<li>Rejouer une quête 2 jours puis une semaine plus tard fixe la règle.</li>'
+    +'<li>La progression reste dans le navigateur de cet appareil. Un autre appareil repart de zéro.</li>'
+    +'</ul></details>';
+  return h;
+}
+
+function posterView(){
+  var h='<section class="card gold"><h2>Les 10 clés sur une seule page</h2><p>Prends cette page en photo : la clé est toujours à portée pendant les devoirs.</p></section><div class="poster">';
+  Q.forEach(function(q){
+    if(q.boss){
+      h+='<div class="pcard"><div class="ph">'+pix(q.ic,48)+'<span class="pn">Chasse aux fautes</span></div><p>Relire avec une seule clé à la fois : une relecture pour les verbes, une autre pour les petits mots jumeaux.</p></div>';
+    } else {
+      h+='<div class="pcard"><div class="ph">'+pix(q.ic,48)+'<div><span class="pn">'+q.id+'. '+q.name+'</span><br>'+chip(q)+'</div></div>'+forkHTML(q,true)+'</div>';
+    }
+  });
+  h+='</div>';
+  return h;
+}
+
+function butinView(){
+  var h='<section class="card gold"><div class="row">'+pix("chest",64)+'<h2>Mon butin</h2></div>'
+    +'<p>Chaque phrase ratée tombe dans le coffre. Redis-en trois à voix haute, puis écris-les de mémoire.</p></section>';
+  if(!S.butin.length){
+    h+=guide('Le coffre est vide pour l’instant. Il se remplit avec les phrases où tu hésites : c’est là que tu progresses le plus.');
+  } else {
+    h+='<div class="bl">';
+    S.butin.forEach(function(b){
+      h+='<div class="bi"><div><div>'+b.full+'</div><div class="tg">'+b.key+'</div></div>'+listenBtn(b.full)+'</div>';
+    });
+    h+='</div><div><button class="btn alt sm" data-a="clear">'+(confirmClear?'Confirmer : vider le coffre':'Vider le coffre')+'</button></div>';
+  }
+  return h;
+}
+
+function stepper(labels,n){
+  var s='<div class="stepper" aria-hidden="true">';
+  labels.forEach(function(l,i){ s+='<span class="'+(i<n?'ok':(i===n?'on':''))+'">'+l+'</span>'; });
+  return s+'</div>';
+}
+function backBtn(){ return '<div><button class="btn alt sm" data-a="tab" data-v="map">← Carte des quêtes</button></div>'; }
+
+function questView(){
+  var q=run.q;
+  if(q.boss){ return bossView(); }
+  var L=["REGARDER","DIRE","JOUER","BUTIN"], h=backBtn();
+  if(run.step===0){
+    h+=stepper(L,0)+'<section class="card"><div class="qhead">'+pix(q.ic,64)+'<div><h2>'+q.name+'</h2>'+chip(q)+'</div></div>'
+      +forkHTML(q)+'<div class="enclair">'+q.rule+'</div>';
+    q.demos.forEach(function(d){
+      h+='<div class="demo'+(d.ok?'':' no')+'"><div class="mark">'+(d.ok?'✓':'✗')+'</div><div><div class="t">'+d.t+'</div><div class="n">'+d.n+'</div></div></div>';
+    });
+    h+='<div class="row">'+listenBtn(q.demos[0].t+". "+q.demos[0].n,"Écouter un exemple")+'<button class="btn" data-a="step" data-s="1">J’ai compris la clé</button></div></section>';
+  } else if(run.step===1){
+    h+=stepper(L,1)+'<section class="card say-box">'+guide('À toi de parler ! Redis la clé à papa avec tes mots. Pas besoin de réciter, dis-la comme tu veux.')
+      +'<div class="enclair">'+q.rule+'</div>'
+      +'<p class="nb">Papa : écoute sans souffler la réponse. Si elle bloque, redis-lui seulement le test.</p>'
+      +'<div><button class="btn" data-a="step" data-s="2">Je l’ai dite à voix haute</button></div></section>';
+  } else if(run.step===2){
+    h+=stepper(L,2)+qView();
+  } else {
+    h+=stepper(L,4)+endView();
+  }
+  return h;
+}
+
+function qView(){
+  var q=run.q, i=run.queue[run.pos], d=q.qs[i];
+  if(!run.opts){ run.opts=shuffle(d.o.map(function(t,k){ return {t:t,ok:k===d.a}; })); run.ans=null; }
+  var label=run.inRetry?('SECONDE CHANCE '+(run.pos+1)+'/'+run.queue.length):('QUESTION '+(run.pos+1)+'/5');
+  var answered=run.ans!==null, chosenOk=answered&&run.opts[run.ans].ok, correct=d.o[d.a];
+  var text=d.q.replace("___",answered?'<b class="fill'+(chosenOk?'':' bad')+'">'+correct+'</b>':'<span class="blank"></span>');
+  var h='<section class="card"><div class="retro">'+label+'</div><div class="qtext">'+text+'</div><div class="opts">';
+  run.opts.forEach(function(o,k){
+    var cls="opt";
+    if(answered){ if(o.ok){ cls+=" right"; } else if(k===run.ans){ cls+=" wrong"; } }
+    h+='<button class="'+cls+'" data-a="ans" data-k="'+k+'"'+(answered?' disabled':'')+'>'+o.t+'</button>';
+  });
+  h+='</div>';
+  if(answered){
+    h+=guide('<b>'+run.line+'</b> '+d.w,chosenOk?'ok pop':'ko pop')
+      +'<div class="row">'+listenBtn(d.full,"Écouter la phrase")+'<button class="btn" data-a="nextq">Suite</button></div>';
+  }
+  h+='</section>';
+  return h;
+}
+
+var PLAB={3:"Parfait, du premier coup !",2:"Presque parfait !",1:"Courage, on la rejoue demain."};
+function podium(n){
+  var steps=[{n:2,s:2},{n:1,s:3},{n:3,s:1}];
+  var h='<div class="podium" role="img" aria-label="Podium : '+n+' étoile'+(n>1?'s':'')+' sur 3">';
+  steps.forEach(function(p){
+    h+='<div class="pd p'+p.n+(p.s===n?' me':'')+'"><div class="who">'+(p.s===n?pix("fox",56,0,"bob"):'')+'</div><div class="blk">'+p.n+'</div></div>';
+  });
+  return h+'</div><p><b>'+PLAB[n]+'</b></p>';
+}
+function recapQuest(){
+  var q=run.q, lab={first:"du premier coup",second:"à la seconde chance",miss:"à revoir"}, ic={first:"✓",second:"✓",miss:"✗"};
+  var h='<div class="recap"><div class="retro">TON PODIUM DU JOUR</div>';
+  q.qs.forEach(function(d,i){
+    var r=run.res[i]||"first";
+    h+='<div class="ri '+r+'"><span class="rm">'+ic[r]+'</span><span><span class="rt">'+d.full+'</span><span class="rl">'+lab[r]+'</span></span></div>';
+  });
+  return h+'</div>';
+}
+function recapBoss(){
+  var b=run.boss, h='<div class="recap"><div class="retro">TON PODIUM DU JOUR</div>';
+  b.toks.forEach(function(t,ti){
+    if(!t.err){ return; }
+    var f=!!b.sel[ti];
+    h+='<div class="ri '+(f?'first':'miss')+'"><span class="rm">'+(f?'✓':'✗')+'</span><span><span class="rt">'+fixedSentence(b.toks,t.s)+'</span><span class="rl">'+(f?'faute trouvée':'faute manquée, clé '+t.err.k)+'</span></span></div>';
+  });
+  return h+'</div>';
+}
+function endView(){
+  var q=run.q;
+  return '<section class="card end pop">'+pix("chest",96,0,"bob")+'<div class="big">Quête terminée !</div>'+stars(run.stars,1)
+    +podium(run.stars)+recapQuest()
+    +(run.levelUp?'<div class="lvup">NOUVEAU PALIER<br>'+run.levelUp+'</div>':'')
+    +'<div class="enclair" style="text-align:left">Colle pour papa : '+q.colle+'</div>'
+    +'<div class="row" style="justify-content:center"><button class="btn gold" data-a="tab" data-v="map">Retour à la carte</button>'
+    +'<button class="btn alt" data-a="open" data-id="'+q.id+'">Rejouer</button></div></section>';
+}
+
+/* ---------- Chasse aux fautes ---------- */
+function parseBoss(){
+  var toks=[];
+  BOSS.forEach(function(s,si){
+    s.split(" ").forEach(function(p){
+      var m=p.match(/^\[([^|\]]+)\|([^|\]]+)\|(\d+)\](.*)$/);
+      if(m){ toks.push({s:si,w:m[1],p:m[4],err:{fix:m[2],k:+m[3]}}); }
+      else{
+        var mm=p.match(/^([^.,!?]+)([.,!?]*)$/);
+        toks.push({s:si,w:mm[1],p:mm[2]||"",err:null});
+      }
+    });
+  });
+  return toks;
+}
+function fixedSentence(toks,si){
+  return toks.filter(function(t){ return t.s===si; }).map(function(t){ return (t.err?t.err.fix:t.w)+t.p; }).join(" ");
+}
+function bossView(){
+  var q=run.q, b=run.boss, L=["LIRE","CHASSER","RÉSULTAT"], h=backBtn();
+  if(run.step===0){
+    h+=stepper(L,0)+'<section class="card"><div class="qhead">'+pix(q.ic,64)+'<h2>'+q.name+'</h2></div>'
+      +guide('Cinq fautes se cachent dans ce petit texte. Lis-le d’abord à voix haute, puis touche les mots que tu penses faux.')
+      +'<div class="row">'+listenBtn(BOSS.map(function(s){ return s.replace(/\[([^|\]]+)\|[^\]]+\]/g,"$1"); }).join(" "),"Écouter le texte")
+      +'<button class="btn" data-a="step" data-s="1">Commencer la chasse</button></div></section>';
+  } else if(run.step===1){
+    h+=stepper(L,1)+'<section class="card hunt"><div class="retro">TOUCHE LES MOTS FAUX</div>';
+    for(var si=0;si<BOSS.length;si++){
+      h+='<p class="s">';
+      b.toks.forEach(function(t,ti){
+        if(t.s!==si){ return; }
+        var cls="w";
+        if(b.checked){
+          var sel=!!b.sel[ti];
+          if(t.err&&sel){ cls+=" found"; } else if(t.err){ cls+=" miss"; } else if(sel){ cls+=" fa"; }
+        } else if(b.sel[ti]){ cls+=" sel"; }
+        var fix=(b.checked&&t.err)?'<span class="fix">'+t.err.fix+'</span>':'';
+        h+='<button class="'+cls+'" data-a="tog" data-i="'+ti+'"'+(b.checked?' disabled':'')+'>'+t.w+fix+'</button>'+t.p+' ';
+      });
+      h+='</p>';
+    }
+    if(!b.checked){ h+='<div><button class="btn" data-a="check">Vérifier</button></div>'; }
+    else{
+      h+=guide('<b>'+b.found+' faute'+(b.found>1?'s':'')+' trouvée'+(b.found>1?'s':'')+' sur 5.</b>'
+        +(b.fa?' '+b.fa+' mot'+(b.fa>1?'s':'')+' juste'+(b.fa>1?'s':'')+' touché'+(b.fa>1?'s':'')+' par erreur.':'')
+        +' Les mots corrigés sont en vert sous chaque faute.',b.found>=4?'ok pop':'ko pop')
+        +'<div><button class="btn gold" data-a="step" data-s="2">Voir mon résultat</button></div>';
+    }
+    h+='</section>';
+  } else {
+    h+=stepper(L,3)+'<section class="card end pop">'+pix("gem",96,0,"bob")+'<div class="big">Chasse terminée !</div>'+stars(run.stars,1)
+      +podium(run.stars)+recapBoss()
+      +(run.levelUp?'<div class="lvup">NOUVEAU PALIER<br>'+run.levelUp+'</div>':'')
+      +'<div class="enclair" style="text-align:left">Colle pour papa : '+q.colle+'</div>'
+      +'<div class="row" style="justify-content:center"><button class="btn gold" data-a="tab" data-v="map">Retour à la carte</button>'
+      +'<button class="btn alt" data-a="open" data-id="'+q.id+'">Rejouer</button></div></section>';
+  }
+  return h;
+}
+
+/* ---------- Rendu ---------- */
+function render(){
+  var h;
+  if(view==="map"){ h=mapView(); }
+  else if(view==="poster"){ h=posterView(); }
+  else if(view==="butin"){ h=butinView(); }
+  else { h=questView(); }
+  app.innerHTML=h;
+  head();
+}
+
+/* ---------- Actions ---------- */
+function openQuest(id){
+  var q=null; Q.forEach(function(x){ if(x.id===id){ q=x; } });
+  if(!q){ return; }
+  run={q:q,step:0,queue:[0,1,2,3,4],pos:0,retry:[],inRetry:false,wrongFirst:0,res:[null,null,null,null,null],ans:null,opts:null,stars:0,lv0:levelIdx(),levelUp:"",line:""};
+  if(q.boss){ run.boss={toks:parseBoss(),sel:{},checked:false,found:0,fa:0}; }
+  view="quest"; render(); window.scrollTo(0,0);
+}
+function levelCheck(){
+  var l1=levelIdx();
+  if(l1>run.lv0){ run.levelUp=LV[l1][1]; }
+}
+function finishQuest(){
+  var q=run.q;
+  run.stars=run.wrongFirst===0?3:(run.wrongFirst<=2?2:1);
+  S.done[q.id]=Math.max(S.done[q.id]||0,run.stars);
+  levelCheck(); run.step=3; save(); render(); window.scrollTo(0,0);
+  confetti(); sWin();
+}
+function answer(k){
+  if(run.ans!==null){ return; }
+  var i=run.queue[run.pos], d=run.q.qs[i], o=run.opts[k];
+  run.ans=k;
+  if(o.ok){ run.res[i]=run.inRetry?"second":"first"; run.line=pick(OKS); sOk(); confetti(); }
+  else{
+    if(!run.inRetry){ run.wrongFirst++; run.retry.push(i); run.res[i]="pending"; } else { run.res[i]="miss"; }
+    addButin(d.full,run.q.name); run.line=pick(KOS); sKo();
+  }
+  save(); render();
+}
+function nextQ(){
+  run.pos++; run.opts=null; run.ans=null;
+  if(run.pos>=run.queue.length){
+    if(!run.inRetry&&run.retry.length){ run.inRetry=true; run.queue=run.retry.slice(); run.pos=0; }
+    else{ finishQuest(); return; }
+  }
+  render(); window.scrollTo(0,0);
+}
+function checkBoss(){
+  var b=run.boss, found=0, fa=0, errs=0;
+  b.toks.forEach(function(t,ti){
+    if(t.err){
+      errs++;
+      if(b.sel[ti]){ found++; }
+      else{ addButin(fixedSentence(b.toks,t.s),"Chasse aux fautes (clé "+t.err.k+")"); }
+    } else if(b.sel[ti]){ fa++; }
+  });
+  b.checked=true; b.found=found; b.fa=fa;
+  run.stars=(found===errs&&fa===0)?3:(found>=errs-1?2:1);
+  save(); render();
+  if(found>=4){ sOk(); confetti(); } else { sKo(); }
+}
+function bossDone(){
+  var q=run.q;
+  S.done[q.id]=Math.max(S.done[q.id]||0,run.stars);
+  levelCheck(); run.step=2; save(); render(); window.scrollTo(0,0);
+  confetti(); sWin();
+}
+
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-a]");
+  if(!b||b.disabled){ return; }
+  var a=b.getAttribute("data-a");
+  if(a==="tab"){ view=b.getAttribute("data-v"); confirmClear=false; render(); window.scrollTo(0,0); }
+  else if(a==="open"){ openQuest(+b.getAttribute("data-id")); }
+  else if(a==="step"){
+    var s=+b.getAttribute("data-s");
+    if(run.q.boss&&s===2){ bossDone(); return; }
+    run.step=s; render(); window.scrollTo(0,0);
+  }
+  else if(a==="ans"){ answer(+b.getAttribute("data-k")); }
+  else if(a==="nextq"){ nextQ(); }
+  else if(a==="speak"){ speak(b.getAttribute("data-t")); }
+  else if(a==="snd"){ S.mute=!S.mute; save(); head(); if(!S.mute){ sOk(); } }
+  else if(a==="tog"){
+    var i=+b.getAttribute("data-i"), sel=run.boss.sel;
+    if(sel[i]){ delete sel[i]; } else{ sel[i]=true; }
+    render();
+  }
+  else if(a==="check"){ checkBoss(); }
+  else if(a==="clear"){
+    if(confirmClear){ S.butin=[]; save(); confirmClear=false; }
+    else{ confirmClear=true; }
+    render();
+  }
+});
+
+render();
+try{ if("serviceWorker" in navigator){ window.addEventListener("load",function(){ navigator.serviceWorker.register("sw.js").catch(function(){}); }); } }catch(e){}
+})();
+</script>
+</body>
+</html>

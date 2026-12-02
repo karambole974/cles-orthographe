@@ -1,0 +1,17 @@
+{
+  "name": "Les 10 clés de l’orthographe",
+  "short_name": "Clés ortho",
+  "description": "Dix quêtes de 10 minutes pour retenir les règles d’orthographe qui corrigent la plupart des fautes.",
+  "lang": "fr",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#d6f0fb",
+  "theme_color": "#5db33a",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
